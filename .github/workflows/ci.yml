@@ -15,10 +15,10 @@ jobs:
         with:
           node-version: 22
       - run: npm ci
-        working-directory: server
+        working-directory: nestledger-mern/server
       - run: npm test
-        working-directory: server
+        working-directory: nestledger-mern/server
         env:
           MONGODB_TEST_URI: mongodb://127.0.0.1:27017/nestledger_ci_test
       - run: npm ci && npm run build && npx playwright install --with-deps chromium && npm test
-        working-directory: client
+        working-directory: nestledger-mern/client
