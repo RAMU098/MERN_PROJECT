@@ -1,0 +1,24 @@
+name: NestLedger checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    services:
+      mongo:
+        image: mongo:8
+        ports: ["27017:27017"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+        working-directory: server
+      - run: npm test
+        working-directory: server
+        env:
+          MONGODB_TEST_URI: mongodb://127.0.0.1:27017/nestledger_ci_test
+      - run: npm ci && npm run build && npx playwright install --with-deps chromium && npm test
+        working-directory: client

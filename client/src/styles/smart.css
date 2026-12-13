@@ -1,0 +1,128 @@
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes smart-enter {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+  }
+  @keyframes score-fill {
+    from {
+      clip-path: inset(0 100% 0 0);
+    }
+    to {
+      clip-path: inset(0);
+    }
+  }
+  .discover[open] > div,
+  .space-card,
+  .navigation a[aria-label^="Notifications"] b {
+    display: inline-block;
+    animation: smart-enter 0.3s ease-out;
+  }
+  .discover[open] > div,
+  .space-card {
+    display: grid;
+  }
+  .match-card progress {
+    animation: score-fill 0.55s ease-out;
+  }
+  .space-card:active {
+    transform: scale(0.98);
+  }
+}
+.discover {
+  position: relative;
+}
+.discover summary {
+  cursor: pointer;
+}
+.discover > div {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 16px);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  width: 410px;
+  padding: 14px;
+  gap: 6px;
+  border-radius: 18px;
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 22px 60px #081d2333;
+}
+.navigation .discover > div > * {
+  display: block;
+  text-align: left;
+  padding: 14px;
+  border-radius: 12px;
+  font-weight: bold;
+  color: var(--ink);
+}
+.discover small {
+  display: block;
+  font-weight: 400;
+  margin-top: 4px;
+}
+.discover > div > *:hover {
+  background: var(--bg);
+}
+.smart-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+  gap: 18px;
+  align-items: start;
+}
+.smart-grid > * {
+  min-width: 0;
+}
+.space-card {
+  display: grid;
+  gap: 10px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  cursor: grab;
+}
+.space-card > * {
+  min-width: 0;
+}
+.match-card progress {
+  display: block;
+  accent-color: #b59150;
+  width: 100%;
+}
+.offline-bar {
+  position: fixed;
+  bottom: 0;
+  background: #123b31;
+  color: white;
+  padding: 10px;
+  z-index: 50;
+}
+@media (max-width: 1150px) {
+  .discover[open] {
+    width: 100%;
+  }
+  .discover > div {
+    position: static;
+    width: 100%;
+    padding: 4px;
+  }
+  .navigation .discover > div > * {
+    padding: 8px;
+  }
+}
+@media (min-width: 1151px) and (max-width: 1490px) {
+  .navigation {
+    padding-inline: 1.4%;
+    gap: 8px;
+    font-size: 13px;
+  }
+  .navigation nav,
+  .navigation .account {
+    gap: 8px;
+  }
+  .navigation .logo {
+    font-size: 23px;
+  }
+}

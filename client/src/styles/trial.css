@@ -1,0 +1,246 @@
+.slidebar {
+  padding-right: 110px;
+}
+@media (max-width: 650px) {
+  .slidebar {
+    padding-right: 0;
+  }
+  #root:has(.cover) .nest-ai {
+    bottom: 82px;
+  }
+}
+.nest-ai {
+  position: fixed;
+  z-index: 29;
+  right: clamp(12px, 2vw, 36px);
+  bottom: 20px;
+  display: grid;
+  justify-items: end;
+  gap: 10px;
+}
+.compare-tray ~ .nest-ai {
+  bottom: 94px;
+}
+.nest-ai .panel {
+  width: min(390px, 92vw);
+  max-height: min(620px, 65dvh);
+  overflow: auto;
+  margin: 0;
+  box-shadow: 0 16px 64px #061e2740;
+  background: var(--surface);
+  color: var(--ink);
+}
+.nest-ai .panel section > div {
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+.nest-ai h2 {
+  margin: 0;
+}
+.nest-ai .example {
+  font-size: 14px;
+  text-align: left;
+  padding: 7px 0;
+  color: var(--ink);
+  display: block;
+}
+.nest-ai form {
+  margin: 14px 0;
+  display: grid;
+  gap: 10px;
+}
+.ai-button {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-weight: 650;
+  background: #123b31;
+  color: #fff9ee;
+  border: 1px solid #cfac70;
+  border-radius: 40px;
+  padding: 9px 18px 9px 12px;
+  box-shadow: 0 5px 22px #091f2240;
+}
+.trial-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+  align-items: start;
+}
+.trial-grid .panel {
+  min-width: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.trial-grid label,
+.trial-grid output {
+  display: block;
+  margin: 15px 0;
+}
+.trial-grid select {
+  max-width: 100%;
+}
+.trial-grid .panel .panel {
+  padding: 16px;
+  background: var(--bg);
+}
+.trial-grid .btn {
+  margin: 5px 0;
+  white-space: normal;
+}
+.thread {
+  max-height: 45vh;
+  overflow: auto;
+}
+.draw-box {
+  position: absolute;
+  left: 12px;
+  bottom: 50px;
+  z-index: 3;
+}
+.navigation:not(.clear):not(.expanded) {
+  background: color-mix(in srgb, var(--surface) 89%, transparent);
+  backdrop-filter: blur(18px);
+}
+.scenic > h1,
+.scenic > p:has(+ .trial-grid) {
+  color: white;
+  text-shadow: 0 2px 12px #102c23;
+}
+@media (max-width: 800px) {
+  .trial-grid {
+    grid-template-columns: 100%;
+  }
+  .ai-button {
+    padding: 7px 11px;
+    font-size: 13px;
+  }
+  .nest-ai {
+    bottom: 12px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .logo svg path,
+  .logo svg circle {
+    stroke-dasharray: 350;
+    animation: trace 1.25s ease both;
+  }
+  .logo svg .walls {
+    animation-delay: 0.35s;
+  }
+  .logo svg .pin {
+    animation-delay: 0.85s;
+  }
+  @keyframes trace {
+    from {
+      stroke-dashoffset: 350;
+      opacity: 0;
+    }
+    to {
+      stroke-dashoffset: 0;
+      opacity: 1;
+    }
+  }
+  .loading-mark {
+    animation: breathe 1s infinite alternate;
+  }
+  @keyframes breathe {
+    to {
+      opacity: 0.45;
+      transform: scale(0.9);
+    }
+  }
+  .price-pin,
+  .nest-ai .panel,
+  .nest-ai .example {
+    animation: land 0.3s ease-out;
+  }
+  @keyframes land {
+    from {
+      opacity: 0;
+      translate: 0 -10px;
+    }
+  }
+  @supports (animation-timeline: scroll()) {
+    .read-progress {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: #cfac70;
+      z-index: 90;
+      transform-origin: left;
+      animation: progress linear both;
+      animation-timeline: scroll(root);
+    }
+    @keyframes progress {
+      from {
+        transform: scaleX(0);
+      }
+      to {
+        transform: scaleX(1);
+      }
+    }
+    .page-scene {
+      animation: drift linear both;
+      animation-timeline: scroll(root);
+    }
+    @keyframes drift {
+      from {
+        transform: scale(1.08) translateY(3%);
+      }
+      to {
+        transform: scale(1.08) translateY(-3%);
+      }
+    }
+  }
+  @media (hover: hover) {
+    .listing:hover {
+      transform: perspective(1100px) rotateX(1deg) translateY(-4px);
+      box-shadow: 0 18px 44px #12281d24;
+    }
+  }
+}
+.navigation .tools > div {
+  width: min(280px, 84vw);
+  max-height: 70dvh;
+  overflow: auto;
+}
+.tools .market-snapshot {
+  background: #123b31;
+  color: #fffaf0;
+  border-radius: 12px;
+  padding: 12px;
+  margin-bottom: 6px;
+}
+.navigation .tools .market-snapshot a {
+  color: inherit;
+  display: block;
+  padding: 4px;
+  border-radius: 6px;
+  text-decoration: none;
+}
+.navigation .tools .market-snapshot a:hover {
+  background: #ffffff18;
+}
+.market-snapshot > div {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  margin-top: 8px;
+  border-top: 1px solid #ffffff40;
+  padding-top: 6px;
+}
+.navigation .market-snapshot > div a {
+  text-align: center;
+  font-size: 13px;
+}
+.market-snapshot b {
+  display: block;
+  font-size: 20px;
+  color: #f2ce89;
+}
+.tools > div > a small {
+  float: right;
+  color: var(--ink-2);
+}

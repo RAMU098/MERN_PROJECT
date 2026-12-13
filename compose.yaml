@@ -1,0 +1,23 @@
+services:
+  mongo:
+    image: mongo:8
+    volumes:
+      - catalog:/data/db
+  api:
+    build:
+      context: .
+      target: api
+    depends_on: [mongo]
+    environment:
+      MONGODB_URI: mongodb://mongo:27017/nestledger
+      CLIENT_ORIGIN: http://localhost:8080
+      JWT_SECRET: ${JWT_SECRET:?Set a unique JWT_SECRET of at least 32 characters}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+  web:
+    build:
+      context: .
+      target: web
+    ports: ["127.0.0.1:8080:80"]
+    depends_on: [api]
+volumes:
+  catalog:
