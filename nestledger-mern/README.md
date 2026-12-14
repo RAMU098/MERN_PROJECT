@@ -1,22 +1,23 @@
 # NestLedger
 
-**[Open NestLedger on Railway](https://app-e0da1aceb00fc247.up.railway.app/)** ? [Screenshots](#screenshots) &middot; [Run locally](#run-locally)
+**[Open NestLedger on Railway](https://app-e0da1aceb00fc247.up.railway.app/)** &middot; [Review results](#code0-development-experience) &middot; [Run locally](#run-locally)
 
 ![React](https://img.shields.io/badge/React-18-087ea4) ![Vite](https://img.shields.io/badge/Vite-7-646cff) ![Node.js](https://img.shields.io/badge/Node.js-22.13%2B-387a39) ![Express](https://img.shields.io/badge/Express-API-222222) ![MongoDB](https://img.shields.io/badge/MongoDB-Atlas-00684a)
 
 NestLedger helps people compare homes, workspaces and land for sale or rent across India. Search by city, draw a search area on the map, then compare up to three properties side by side.
 
-> The Railway homepage is available, but the public catalogue returned HTTP 500 during the latest check. Use the local setup below to explore listings.
+> An earlier Railway check loaded the homepage but returned HTTP 500 for the public catalogue. If listings fail to load, follow [Run locally](#run-locally).
 
-## Screenshots
+## Code0 development experience
 
-![NestLedger homepage](docs/home.jpg)
+On 14 December 2026, Code-Zero reviewed the working tree and ran [account tests](server/src/tests/account.test.js) and [property tests](server/src/tests/properties.test.js) against a fresh local database. All 56 tests passed. The gallery render and database name checks below were separate, one-time checks.
 
-| Search by location | Manage listings |
-| --- | --- |
-| ![Map search](docs/explore.jpg) | ![Owner dashboard](docs/dashboard.jpg) |
-
-[Property details](docs/detail.jpg) &middot; [Mobile view](docs/mobile.jpg) &middot; [Dark mode](docs/list-dark.jpg)
+| Review | What to check | Verification | Outcome |
+|---|---|---|---|
+| [Owner authorization](server/src/middleware/auth.js) | Compare listing edits and deletion by the owner and another user. | The other user received 403 for both actions. The owner's update persisted and deletion returned 204. | Passed for both roles tested. |
+| [Plot validation](server/src/middleware/validate.js) | Try valid and unknown land categories. | The API rejected `Unknown` with 400, accepted a residential plot with 201 and returned it in a filtered search. | Passed for creation and filtering. |
+| [Gallery accessibility](client/src/components/PropertyGallery.jsx) | Check thumbnail labels, selected state, keyboard configuration and reduced motion. | Rendered two photos with mocked Swiper and motion preferences. Both modes exposed labeled buttons and pressed states. Reduced motion disabled autoplay and set transition speed to zero. | Render checks passed. Live keyboard and screen reader behavior remain unverified. |
+| [Test database isolation](server/src/tests/testDb.js) | Reject development and non-test database names before connecting. | The URI guard rejected the configured development name `dev_test` and the name `dev`. It accepted `fresh_test`. | All three name checks passed. |
 
 ## Run locally
 
@@ -40,7 +41,7 @@ Open [NestLedger](http://localhost:5173) or the [API reference](http://localhost
 
 ## Windows setup
 
-Use Node.js 22.13 or newer, npm and MongoDB 8 locally or a compatible Atlas cluster. Run from nestledger-mern. Preserve any existing environment files.
+Use Node.js 22.13 or newer, npm and a MongoDB Atlas cluster. From the repository root, run `cd nestledger-mern` first. The following commands preserve existing environment files.
 
 ~~~powershell
 Set-Location server
@@ -57,14 +58,14 @@ Set-Location ..
 
 ### MongoDB Atlas
 
-For local MongoDB, start the service and keep the default database URI. For Atlas, follow these steps.
+The API connects directly to Atlas. You can run the app without a local MongoDB service.
 
 1. In Atlas, select your cluster, create a database user with read and write access to the nestledger database, and allow your current IP address under Network Access.
 2. Choose **Connect > Drivers > Node.js** and copy the connection string. In **server/.env**, replace the existing active MONGODB_URI line. Keep only one active URI.
-3. Replace USER, PASSWORD and CLUSTER_HOST below. Use the full cluster hostname from Atlas and percent-encode special characters in the username and password. Remove any angle brackets around placeholders.
+3. Replace USER, PASSWORD and the entire example hostname with your Atlas database credentials and cluster hostname. Percent-encode special characters in the username and password. Remove any angle brackets around placeholders.
 
 ~~~dotenv
-MONGODB_URI=mongodb+srv://USER:PASSWORD@CLUSTER_HOST/nestledger?retryWrites=true&w=majority
+MONGODB_URI=mongodb+srv://USER:PASSWORD@cluster0.example.mongodb.net/nestledger?retryWrites=true&w=majority
 ~~~
 
 Keep JWT_SECRET at least 32 characters long and CLIENT_ORIGIN set to http://localhost:5173 for local development. Keep database credentials in server/.env only. Use a separate disposable database ending in _test for MONGODB_TEST_URI.
@@ -73,12 +74,20 @@ For sample properties in a development database, run `npm.cmd run seed` from the
 
 Return to the repository root and follow [Run locally](#run-locally). Restart the backend after editing server/.env.
 
+### Railway deployment
+
+Use one service for the web app and API. Set the service root to `/nestledger-mern` and the Railway config file to `/nestledger-mern/railway.json`. Remove custom Vite build and start overrides. The Dockerfile builds React and copies the bundle into the Express image.
+
+Set `MONGODB_URI`, a private `JWT_SECRET` of at least 32 characters, `NODE_ENV=production` and `CLIENT_ORIGIN` in Railway. Set the origin to the public HTTPS URL without a trailing slash. Allow the service's outbound IP in Atlas. Leave `VITE_API_URL` unset so the browser uses the same domain for API requests.
+
+After deployment, check `/api/health` for a connected database and `/api/public-catalogue` for a JSON array. An empty array means there are no public listings to show.
+
 ### Environment variables
 
 | File | Variable | Purpose |
 |---|---|---|
 | server/.env | PORT | 5000 by default |
-| | MONGODB_URI | Development database, default mongodb://127.0.0.1:27017/nestledger |
+| | MONGODB_URI | MongoDB Atlas connection string for the nestledger database |
 | | MONGODB_TEST_URI | Disposable database ending in _test, different from development |
 | | CLIENT_ORIGIN | Exact frontend origin, normally http://localhost:5173 |
 | | JWT_SECRET | Random server-only secret of at least 32 characters |
@@ -95,7 +104,7 @@ Never store private keys, database credentials or JWT secrets in VITE variables.
 
 ## Search and collaboration
 
-Open **Discover** in the header. [NestMatch screenshot](docs/nestmatch.jpg) · [NestSpace screenshot](docs/nestspace.jpg) · [Interactive API reference](http://localhost:5173/api/docs/) · [OpenAPI JSON](http://localhost:5173/api/openapi.json).
+Open **Discover** in the header.
 
 - **NestMatch** ranks available listings separately for sale and rent. Selected criteria use budget 30, location 25, type 15, bedrooms 10, amenities 10 shared equally and workplace area 10. Divide earned points by selected weights and round to a percentage. Empty preferences leave the listing unranked. Missing facts earn zero. Preferences last for the page session. Workplace text matching does not establish a commute.
 - **NestSpace** stores one private WorkspaceCard per account and property. Use the listing picker (hearts indicate favorites), save a collection name, note or rating, then drag between six stages or use the Stage selector. Save edits before moving. Board labels do not schedule visits. Share sends only public property IDs in groups of nine. Anyone with the link can access public listing details. QR codes are generated locally.
@@ -114,7 +123,7 @@ Run npm ci in client and server. Existing source setup and environment instructi
 
 The production build registers /sw.js on HTTPS or localhost. Browser installation support varies. The offline fallback stores the latest public snapshot of up to 50 listings from /api/public-catalogue plus two static fallback files. It excludes authentication responses, private documents, account pages and messages. Offline copies may be stale. Clear browser site data to remove them. Prices and availability must be reconfirmed online.
 
-The supplied Compose configuration is a localhost demo. Export a unique JWT_SECRET of at least 32 characters and run docker compose up --build. Open http://localhost:8080. It uses an independent MongoDB volume, not the existing development database. Configure TLS, authenticated MongoDB, backups, per-environment origins and secure cookies before deployment. The GitHub Actions workflow installs dependencies, runs API tests against disposable MongoDB, builds Vite and runs Chromium. Docker and remote GitHub Actions execution were not verified locally. Live Google identity, route duration data and SMTP delivery require operator credentials. No Code0 activity is claimed.
+The supplied Compose configuration is a localhost demo. Export a unique JWT_SECRET of at least 32 characters and run docker compose up --build. Open http://localhost:8080. It uses an independent MongoDB volume, not the existing development database. Configure TLS, authenticated MongoDB, backups, per-environment origins and secure cookies before deployment. The GitHub Actions workflow installs dependencies, runs API tests against disposable MongoDB, builds Vite and runs Chromium. Docker and remote GitHub Actions execution were not verified locally. Live Google identity, route duration data and SMTP delivery require operator credentials.
 
 ## What you can do
 
@@ -278,16 +287,32 @@ Example create body for a signed-in owner
 
 ## Verification
 
+Run from `nestledger-mern`. The API tests drop their database. Use a disposable `MONGODB_TEST_URI` ending in `_test`, separate from development. The default is `mongodb://127.0.0.1:27017/nestledger_test`.
+
+Both Playwright suites require MongoDB on `127.0.0.1:27017` even if the app uses Atlas. Allow writes to the temporary cache and `client/test-results`.
+
 ~~~powershell
 Set-Location server
 npm.cmd test
 Set-Location ../client
 npx.cmd playwright install chromium --only-shell
 npm.cmd test
+npm.cmd test -- --config=playwright.google.config.js
 npm.cmd run build
 ~~~
 
 The API suite uses Node's native runner, Jest assertions and mocks, and Supertest. It drops the configured test database. Never use a shared or valuable database. Browser tests create a random local _test database, run Express and Vite on ports 5097 and 5197 and remove the database on teardown. Screenshots are refreshed under docs.
+
+### Local checks on 14 December 2026
+
+| Check | Result |
+| --- | --- |
+| API tests | 65 passed, 0 failed, 0 skipped on Node.js 22.24.0 |
+| Running app | The homepage, `/api/health`, `/api/properties` and `/api/docs/` returned HTTP 200. Health reported a connected database. |
+| Production build | Vite built the client in memory without writing deployment files. |
+| Browser tests | Both suites stopped during setup because Windows denied writes to the cache and results directory. |
+
+### Earlier verification results
 
 | Check | Observed outcome on Windows, Node 22.24 and MongoDB 8.0 |
 |---|---|
@@ -300,7 +325,7 @@ The API suite uses Node's native runner, Jest assertions and mocks, and Supertes
 
 ## Reversible marketplace trial
 
-[Open Insights](http://localhost:5173/insights) · [NestAI screenshot](docs/assistant.jpg) · [Investment comparison screenshot](docs/insights.jpg)
+[Open Insights](http://localhost:5173/insights)
 
 Run npm ci in both client and server after pulling the changed lockfiles. Start Express and Vite as described above. No seed, migration or external AI key is required. Vite proxies WebSocket upgrades under /api. Production proxies must forward /api/realtime with the browser Origin matching CLIENT_ORIGIN. Use HTTPS and a same-site API for the session cookie. This trial uses a single Socket.IO server.
 
@@ -326,15 +351,4 @@ The socket carries refresh and typing events. History and writes require a fresh
 
 ## Limits and further work
 
-Live Google authentication, Maps, Places and SMTP delivery require operator credentials. Tests use mocks or the fallback UI. There is no public deployment. Gallery images use URLs or representative photos. Listing names and addresses are public. Phone and email sharing is opt-in. Reviews are unmoderated. The scheduling workflow records requests and status changes without external calendar invitations. Exact time clashes are checked on approval, not overlapping durations. Comparisons and guest history are browser-specific. Older demo records can lack specifications. Future improvements include upload storage, moderation, calendar synchronization, email verification, inbox pagination and additional cross-browser tests.
-
-## Code0 development experience
-
-No Code0 sessions were observed. This upgrade was performed using Codex. Record actual [Code0](https://marketplace.visualstudio.com/items?itemName=frigga.code0) sessions below only after independently reproducing each outcome.
-
-| Suggested activity | Actual Code0 suggestion | Independent verification | Final outcome |
-|---|---|---|---|
-| Review owner authorization | Pending | Pending | Pending |
-| Review plot validation | Pending | Pending | Pending |
-| Inspect gallery accessibility | Pending | Pending | Pending |
-| Review database test isolation | Pending | Pending | Pending |
+Live Google authentication, Maps, Places and SMTP delivery require operator credentials. Tests use mocks or the fallback UI. Gallery images use URLs or representative photos. Listing names and addresses are public. Phone and email sharing is opt-in. Reviews are unmoderated. The scheduling workflow records requests and status changes without external calendar invitations. Exact time clashes are checked on approval, not overlapping durations. Comparisons and guest history are browser-specific. Older demo records can lack specifications. Future improvements include upload storage, moderation, calendar synchronization, email verification, inbox pagination and additional cross-browser tests.

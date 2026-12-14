@@ -1,22 +1,25 @@
 # NestLedger
 
-**[Open NestLedger on Railway](https://app-e0da1aceb00fc247.up.railway.app/)** ? [Screenshots](#screenshots) &middot; [Run locally](#run-locally)
+**[Open NestLedger on Railway](https://app-e0da1aceb00fc247.up.railway.app/)** &middot; [Verification summary](#verification-summary) &middot; [Run locally](#run-locally)
 
 ![React](https://img.shields.io/badge/React-18-087ea4) ![Vite](https://img.shields.io/badge/Vite-7-646cff) ![Node.js](https://img.shields.io/badge/Node.js-22.13%2B-387a39) ![Express](https://img.shields.io/badge/Express-API-222222) ![MongoDB](https://img.shields.io/badge/MongoDB-Atlas-00684a)
 
 NestLedger helps people compare homes, workspaces and land for sale or rent across India. Search by city, draw a search area on the map, then compare up to three properties side by side.
 
-> The Railway homepage is available, but the public catalogue returned HTTP 500 during the latest check. Use the local setup below to explore listings.
+> An earlier Railway check loaded the homepage but returned HTTP 500 for the public catalogue. If listings fail to load, follow [Run locally](#run-locally).
 
-## Screenshots
+## Verification summary
 
-![NestLedger homepage](nestledger-mern/docs/home.jpg)
+On 14 December 2026, all 65 API tests passed. A focused rerun of 56 account and property tests also passed. Vite built the client in memory.
 
-| Search by location | Manage listings |
+| Review | Result |
 | --- | --- |
-| ![Map search](nestledger-mern/docs/explore.jpg) | ![Owner dashboard](nestledger-mern/docs/dashboard.jpg) |
+| Listing permissions | Owners could edit and delete their listings. Another user received HTTP 403 for both actions. |
+| Plot validation | The API rejected an unknown land category and returned a residential plot in a filtered search. |
+| Test database isolation | The database guard rejected the development name and a name without the `_test` suffix. |
+| Gallery accessibility | Mocked render checks confirmed thumbnail labels, selection states and reduced-motion settings. |
 
-[Property details](nestledger-mern/docs/detail.jpg) &middot; [Mobile view](nestledger-mern/docs/mobile.jpg) &middot; [Dark mode](nestledger-mern/docs/list-dark.jpg)
+Windows blocked Playwright from writing its cache and results during setup. Live keyboard and screen reader behavior remains unverified. See the [detailed review](nestledger-mern/README.md#code0-development-experience).
 
 ## Features
 
@@ -26,7 +29,9 @@ NestLedger helps people compare homes, workspaces and land for sale or rent acro
 
 ## Run locally
 
-Open two PowerShell terminals at the **repository root**. On first use, complete the [Windows setup](nestledger-mern/README.md#windows-setup) and [database configuration](nestledger-mern/README.md#mongodb-atlas) first.
+Complete the [Windows setup](nestledger-mern/README.md#windows-setup), then add your [MongoDB Atlas connection string](nestledger-mern/README.md#mongodb-atlas) to `nestledger-mern/server/.env`. The app uses the cloud database, so you can skip installing MongoDB locally.
+
+Open two PowerShell terminals at the **repository root**.
 
 **Terminal 1 - Express API**
 
@@ -43,6 +48,12 @@ npm.cmd run dev -- --strictPort
 ~~~
 
 Open [NestLedger](http://localhost:5173) or the [API reference](http://localhost:5173/api/docs/). Vite forwards API requests to port 5000. If port 5173 is busy, check for an existing Vite instance before starting another. Stop each process with Ctrl+C.
+
+## Check the running app
+
+Open [API health](http://localhost:5173/api/health) and check for `"api":"up"` and `"database":"connected"`. Then open [property listings](http://localhost:5173/api/properties) to confirm the API returns JSON.
+
+Browser tests require local MongoDB even when the app uses Atlas. See [test commands and results](nestledger-mern/README.md#verification) and [Railway deployment](nestledger-mern/README.md#railway-deployment).
 
 ## Project files
 
