@@ -1,12 +1,12 @@
 # NestLedger
 
-**[Open NestLedger on Railway](https://app-e0da1aceb00fc247.up.railway.app/)** &middot; [Verification summary](#verification-summary) &middot; [Run locally](#run-locally)
+**[Open NestLedger on Render](https://mern-project-5-qv6p.onrender.com/)** &middot; [API health](https://mern-project-5-qv6p.onrender.com/api/health) &middot; [Verification summary](#verification-summary) &middot; [Run locally](#run-locally)
 
 ![React](https://img.shields.io/badge/React-18-087ea4) ![Vite](https://img.shields.io/badge/Vite-7-646cff) ![Node.js](https://img.shields.io/badge/Node.js-22.13%2B-387a39) ![Express](https://img.shields.io/badge/Express-API-222222) ![MongoDB](https://img.shields.io/badge/MongoDB-Atlas-00684a)
 
 NestLedger helps people compare homes, workspaces and land for sale or rent across India. Search by city, draw a search area on the map, then compare up to three properties side by side.
 
-> An earlier Railway check loaded the homepage but returned HTTP 500 for the public catalogue. If listings fail to load, follow [Run locally](#run-locally).
+Deploy updates to the existing Render service `MERN_PROJECT-5` from `main` using the repository root Dockerfile. Its secret file supplies `MONGODB_URI` and `JWT_SECRET`. A new service does not inherit those credentials. If startup reports `Set MONGODB_URI`, check the service name and its Environment settings before redeploying. Keep credentials out of Git.
 
 ## Verification summary
 
