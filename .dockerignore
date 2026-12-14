@@ -1,0 +1,14 @@
+**
+!nestledger-mern/
+!nestledger-mern/client/
+!nestledger-mern/client/**
+!nestledger-mern/server/
+!nestledger-mern/server/package*.json
+!nestledger-mern/server/src/
+!nestledger-mern/server/src/**
+**/node_modules
+**/.env*
+**/dist
+**/test-results
+**/playwright-report
+**/*.log
