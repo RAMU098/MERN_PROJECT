@@ -1,14 +1,99 @@
 # NestLedger
 
-A MERN marketplace for the Frigga Cloud Software Developer Intern assessment. Buyers and renters can compare homes, workspaces and land across India. Owners can keep prices and availability current without maintaining a separate spreadsheet or sharing edit access with every visitor.
+**[Open NestLedger on Railway](https://app-e0da1aceb00fc247.up.railway.app/)** ? [Screenshots](#screenshots) &middot; [Run locally](#run-locally)
 
-[Explore Map](http://localhost:5173/explore-map) · [Location search screenshot](docs/explore.jpg) · [Local demonstration](http://localhost:5173) · [Dark list view](docs/list-dark.jpg) · [Dashboard](docs/dashboard.jpg)
+![React](https://img.shields.io/badge/React-18-087ea4) ![Vite](https://img.shields.io/badge/Vite-7-646cff) ![Node.js](https://img.shields.io/badge/Node.js-22.13%2B-387a39) ![Express](https://img.shields.io/badge/Express-API-222222) ![MongoDB](https://img.shields.io/badge/MongoDB-Atlas-00684a)
 
-![NestLedger home page](docs/home.jpg)
+NestLedger helps people compare homes, workspaces and land for sale or rent across India. Search by city, draw a search area on the map, then compare up to three properties side by side.
 
-[Mobile homepage](docs/mobile.jpg) · [Property gallery and details](docs/detail.jpg) · [Photo sources](docs/photos.md)
+> The Railway homepage is available, but the public catalogue returned HTTP 500 during the latest check. Use the local setup below to explore listings.
 
-## Smart discovery upgrade
+## Screenshots
+
+![NestLedger homepage](docs/home.jpg)
+
+| Search by location | Manage listings |
+| --- | --- |
+| ![Map search](docs/explore.jpg) | ![Owner dashboard](docs/dashboard.jpg) |
+
+[Property details](docs/detail.jpg) &middot; [Mobile view](docs/mobile.jpg) &middot; [Dark mode](docs/list-dark.jpg)
+
+## Run locally
+
+Open two PowerShell terminals at the **repository root**. On first use, complete the [Windows setup](#windows-setup) and [database configuration](#mongodb-atlas) first.
+
+**Terminal 1 - Express API**
+
+~~~powershell
+cd nestledger-mern/server
+npm.cmd run dev
+~~~
+
+**Terminal 2 - React app**
+
+~~~powershell
+cd nestledger-mern/client
+npm.cmd run dev -- --strictPort
+~~~
+
+Open [NestLedger](http://localhost:5173) or the [API reference](http://localhost:5173/api/docs/). Vite forwards API requests to port 5000. If port 5173 is busy, check for an existing Vite instance before starting another. Stop each process with Ctrl+C.
+
+## Windows setup
+
+Use Node.js 22.13 or newer, npm and MongoDB 8 locally or a compatible Atlas cluster. Run from nestledger-mern. Preserve any existing environment files.
+
+~~~powershell
+Set-Location server
+npm.cmd ci
+if (!(Test-Path .env)) {
+  Copy-Item .env.example .env
+  node -e "const fs=require('fs');fs.writeFileSync('.env',fs.readFileSync('.env','utf8').replace('JWT_SECRET=', 'JWT_SECRET='+require('crypto').randomBytes(48).toString('hex')))"
+}
+Set-Location ../client
+npm.cmd ci
+if (!(Test-Path .env)) { Copy-Item .env.example .env }
+Set-Location ..
+~~~
+
+### MongoDB Atlas
+
+For local MongoDB, start the service and keep the default database URI. For Atlas, follow these steps.
+
+1. In Atlas, select your cluster, create a database user with read and write access to the nestledger database, and allow your current IP address under Network Access.
+2. Choose **Connect > Drivers > Node.js** and copy the connection string. In **server/.env**, replace the existing active MONGODB_URI line. Keep only one active URI.
+3. Replace USER, PASSWORD and CLUSTER_HOST below. Use the full cluster hostname from Atlas and percent-encode special characters in the username and password. Remove any angle brackets around placeholders.
+
+~~~dotenv
+MONGODB_URI=mongodb+srv://USER:PASSWORD@CLUSTER_HOST/nestledger?retryWrites=true&w=majority
+~~~
+
+Keep JWT_SECRET at least 32 characters long and CLIENT_ORIGIN set to http://localhost:5173 for local development. Keep database credentials in server/.env only. Use a separate disposable database ending in _test for MONGODB_TEST_URI.
+
+For sample properties in a development database, run `npm.cmd run seed` from the server folder. This writes to the configured database. Skip it when using existing data.
+
+Return to the repository root and follow [Run locally](#run-locally). Restart the backend after editing server/.env.
+
+### Environment variables
+
+| File | Variable | Purpose |
+|---|---|---|
+| server/.env | PORT | 5000 by default |
+| | MONGODB_URI | Development database, default mongodb://127.0.0.1:27017/nestledger |
+| | MONGODB_TEST_URI | Disposable database ending in _test, different from development |
+| | CLIENT_ORIGIN | Exact frontend origin, normally http://localhost:5173 |
+| | JWT_SECRET | Random server-only secret of at least 32 characters |
+| | SMTP_HOST, SMTP_PORT | Authenticated SMTP server with STARTTLS on 587 or TLS on 465 |
+| | SMTP_USER, SMTP_PASS, EMAIL_FROM | Server-only login, password and permitted sender address |
+| | NODE_ENV | Use production behind HTTPS to enable Secure cookies |
+| | GOOGLE_CLIENT_ID | Web OAuth client ID checked by the server |
+| client/.env | VITE_API_URL | Optional API origin without /api. Leave blank for same-origin proxy |
+| | VITE_GOOGLE_CLIENT_ID | Optional public ID. If set it must match the server ID |
+| | VITE_GOOGLE_MAPS_API_KEY | Restricted browser key |
+| | VITE_GOOGLE_MAP_ID | JavaScript map ID for advanced markers. Defaults to a demo ID |
+
+Never store private keys, database credentials or JWT secrets in VITE variables. Deploy the UI and API on the same site. JWT cookies are HttpOnly, SameSite=Lax and expire after seven days. Logout invalidates all active tokens for that user. To link an existing password account, sign in, open Profile, enter the current password and authenticate with the matching Google email. Linking revokes prior sessions. The Switch account action logs out and returns to Login for a new selection.
+
+## Search and collaboration
 
 Open **Discover** in the header. [NestMatch screenshot](docs/nestmatch.jpg) · [NestSpace screenshot](docs/nestspace.jpg) · [Interactive API reference](http://localhost:5173/api/docs/) · [OpenAPI JSON](http://localhost:5173/api/openapi.json).
 
@@ -19,7 +104,7 @@ Open **Discover** in the header. [NestMatch screenshot](docs/nestmatch.jpg) · [
 - **Alerts** include saved-search matches, changes to favorites, messages, inquiry or visit activity, reminders and review decisions. Set preferences on /notifications. The API checks upcoming approved visits every five minutes for the next 24 hours. The calendar lists up to 100 recent visit requests by local date. Suggested times are unbooked starts over the next two weeks, subject to approval. Rescheduling returns a request to Pending. Unique indexes enforce one approved booking per property and exact start time. There is no duration-based overlap check.
 - **Editor** builds editable descriptions locally using only specified fields. **Profile** supports email confirmation via the existing SMTP settings. The one-use code expires after 20 minutes. Verification is optional for existing accounts. Successful authenticated changes and sign-ins are recorded in AccountEvent for 90 days. This is activity history, not a tamper-proof compliance archive.
 
-### New API routes
+### API routes
 
 Authenticated routes use the existing session cookie. GET /api/smart/space lists private cards. PUT or DELETE /api/smart/space/{id} uses a property ID and accepts stage (0–5), folder, note and rating (0–5). GET or PUT /api/smart/notices reads or updates muted categories. GET /api/smart/security returns sign-in activity. POST an empty object to request verification, then POST a code field to confirm. GET /api/activity/slots/{id} suggests times for a property. PUT /api/activity/reschedule/{id} accepts scheduledAt for a visit. POST /api/reviews/{id} accepts raw image bytes for a property. GET and PATCH on that path use the review ID to download or decide. Swagger lists generated route paths with generic JSON request schemas. See the route descriptions here for field constraints.
 
@@ -70,58 +155,6 @@ docs/                  screenshots and photo inventory
 ~~~
 
 Client routes include /, /explore-map, /buy, /rent, /lands, /properties, /properties/:id, /about, /contact, /login and /register. Sign-in is required for /profile, /saved, /dashboard, /add and /properties/:id/edit. Additional routes include /properties/new, /favorites, /compare, /recently-viewed, /forgot-password and /reset-password/:token. The original /add and /saved URLs still work. Unknown paths including /404 show a recovery link. In production serve client/dist with an SPA rewrite to index.html and forward /api to Express before the rewrite.
-
-## Windows setup
-
-Use Node.js 22.13 or newer, npm and MongoDB 8 locally or a compatible Atlas cluster. Run from nestledger-mern. Preserve any existing environment files.
-
-~~~powershell
-Set-Location server
-npm.cmd ci
-if (!(Test-Path .env)) {
-  Copy-Item .env.example .env
-  node -e "const fs=require('fs');fs.writeFileSync('.env',fs.readFileSync('.env','utf8').replace('JWT_SECRET=', 'JWT_SECRET='+require('crypto').randomBytes(48).toString('hex')))"
-}
-Set-Location ../client
-npm.cmd ci
-if (!(Test-Path .env)) { Copy-Item .env.example .env }
-Set-Location ..
-~~~
-
-Check the database connection and secret before startup. For Atlas, use the driver URI with a database name, URL-encoded credentials and a restricted network access list. Use a dedicated test database.
-
-~~~powershell
-# First terminal
-Set-Location server
-npm.cmd run seed
-npm.cmd run dev
-~~~
-
-~~~powershell
-# Second terminal
-Set-Location client
-npm.cmd run dev
-~~~
-
-Open [localhost on port 5173](http://localhost:5173). Use localhost consistently. The browser sends /api requests through Vite to port 5000. Restart both processes after environment changes.
-
-| File | Variable | Purpose |
-|---|---|---|
-| server/.env | PORT | 5000 by default |
-| | MONGODB_URI | Development database, default mongodb://127.0.0.1:27017/nestledger |
-| | MONGODB_TEST_URI | Disposable database ending in _test, different from development |
-| | CLIENT_ORIGIN | Exact frontend origin, normally http://localhost:5173 |
-| | JWT_SECRET | Random server-only secret of at least 32 characters |
-| | SMTP_HOST, SMTP_PORT | Authenticated SMTP server with STARTTLS on 587 or TLS on 465 |
-| | SMTP_USER, SMTP_PASS, EMAIL_FROM | Server-only login, password and permitted sender address |
-| | NODE_ENV | Use production behind HTTPS to enable Secure cookies |
-| | GOOGLE_CLIENT_ID | Web OAuth client ID checked by the server |
-| client/.env | VITE_API_URL | Optional API origin without /api. Leave blank for same-origin proxy |
-| | VITE_GOOGLE_CLIENT_ID | Optional public ID. If set it must match the server ID |
-| | VITE_GOOGLE_MAPS_API_KEY | Restricted browser key |
-| | VITE_GOOGLE_MAP_ID | JavaScript map ID for advanced markers. Defaults to a demo ID |
-
-Never store private keys, database credentials or JWT secrets in VITE variables. Deploy the UI and API on the same site. JWT cookies are HttpOnly, SameSite=Lax and expire after seven days. Logout invalidates all active tokens for that user. To link an existing password account, sign in, open Profile, enter the current password and authenticate with the matching Google email. Linking revokes prior sessions. The Switch account action logs out and returns to Login for a new selection.
 
 ## Email and new dependencies
 

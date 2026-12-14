@@ -1,35 +1,53 @@
 # NestLedger
 
-NestLedger is a real estate marketplace for buying and renting homes, workspaces and land across India. Buyers and renters can search by location, compare up to three listings and request visits. Owners can publish properties, update availability and respond to inquiries.
+**[Open NestLedger on Railway](https://app-e0da1aceb00fc247.up.railway.app/)** ? [Screenshots](#screenshots) &middot; [Run locally](#run-locally)
 
-![NestLedger home page](nestledger-mern/docs/home.jpg)
+![React](https://img.shields.io/badge/React-18-087ea4) ![Vite](https://img.shields.io/badge/Vite-7-646cff) ![Node.js](https://img.shields.io/badge/Node.js-22.13%2B-387a39) ![Express](https://img.shields.io/badge/Express-API-222222) ![MongoDB](https://img.shields.io/badge/MongoDB-Atlas-00684a)
 
-## Explore the project
+NestLedger helps people compare homes, workspaces and land for sale or rent across India. Search by city, draw a search area on the map, then compare up to three properties side by side.
 
-- [React frontend](nestledger-mern/client/) uses Vite and React Router.
-- [Node.js backend](nestledger-mern/server/) serves an Express API and stores data in MongoDB through Mongoose.
-- [Project guide](nestledger-mern/README.md) covers configuration, testing, API routes and deployment.
+> The Railway homepage is available, but the public catalogue returned HTTP 500 during the latest check. Use the local setup below to explore listings.
+
+## Screenshots
+
+![NestLedger homepage](nestledger-mern/docs/home.jpg)
+
+| Search by location | Manage listings |
+| --- | --- |
+| ![Map search](nestledger-mern/docs/explore.jpg) | ![Owner dashboard](nestledger-mern/docs/dashboard.jpg) |
+
+[Property details](nestledger-mern/docs/detail.jpg) &middot; [Mobile view](nestledger-mern/docs/mobile.jpg) &middot; [Dark mode](nestledger-mern/docs/list-dark.jpg)
+
+## Features
+
+- **Buyers and renters** can filter by budget, rank matches with NestMatch and track shortlisted properties in NestSpace.
+- **Owners** can publish listings, update availability and respond to inquiries and visit requests.
+- **Returning visitors** can revisit recent listings, save favorites and receive alerts about changes.
 
 ## Run locally
 
-Install Node.js 22.13 or newer and npm. Start MongoDB 8 locally or configure a MongoDB Atlas connection.
+Open two PowerShell terminals at the **repository root**. On first use, complete the [Windows setup](nestledger-mern/README.md#windows-setup) and [database configuration](nestledger-mern/README.md#mongodb-atlas) first.
 
-From the repository root, run `cd nestledger-mern` and follow the [first-time Windows setup](nestledger-mern/README.md#windows-setup) to install dependencies and configure both environment files.
+**Terminal 1 - Express API**
 
-For subsequent starts, open two terminals at the repository root.
-
-**Terminal 1 — API**
-
-```powershell
+~~~powershell
 cd nestledger-mern/server
-npm run dev
-```
+npm.cmd run dev
+~~~
 
-**Terminal 2 — Web app**
+**Terminal 2 - React app**
 
-```powershell
+~~~powershell
 cd nestledger-mern/client
-npm run dev
-```
+npm.cmd run dev -- --strictPort
+~~~
 
-Open [NestLedger](http://localhost:5173) or the local URL printed by Vite. The API listens on port 5000 by default.
+Open [NestLedger](http://localhost:5173) or the [API reference](http://localhost:5173/api/docs/). Vite forwards API requests to port 5000. If port 5173 is busy, check for an existing Vite instance before starting another. Stop each process with Ctrl+C.
+
+## Project files
+
+| Directory | Contents |
+| --- | --- |
+| [Client](nestledger-mern/client/) | React pages, map views, components and browser tests |
+| [Server](nestledger-mern/server/) | Express routes, Mongoose models and API tests |
+| [Developer guide](nestledger-mern/README.md) | Environment variables, optional integrations, deployment and verification |
