@@ -1,7 +1,5 @@
 # NestLedger
 
-**[Live demo on Railway](https://app-e0da1aceb00fc247.up.railway.app/)**
-
 NestLedger is a real estate marketplace for buying and renting homes, workspaces and land across India. Buyers and renters can search by location, compare up to three listings and request visits. Owners can publish properties, update availability and respond to inquiries.
 
 ![NestLedger home page](nestledger-mern/docs/home.jpg)
