@@ -53,7 +53,7 @@ Open [NestLedger](http://localhost:5173) or the [API reference](http://localhost
 
 Open [API health](http://localhost:5173/api/health) and check for `"api":"up"` and `"database":"connected"`. Then open [property listings](http://localhost:5173/api/properties) to confirm the API returns JSON.
 
-Browser tests require local MongoDB even when the app uses Atlas. See [test commands and results](nestledger-mern/README.md#verification) and [Railway deployment](nestledger-mern/README.md#railway-deployment).
+Browser tests require local MongoDB even when the app uses Atlas. See [test commands and results](nestledger-mern/README.md#verification) and [Render deployment](nestledger-mern/README.md#render-deployment).
 
 ## Project files
 

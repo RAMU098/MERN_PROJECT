@@ -1,12 +1,12 @@
 # NestLedger
 
-**[Open NestLedger on Railway](https://app-e0da1aceb00fc247.up.railway.app/)** &middot; [Review results](#code0-development-experience) &middot; [Run locally](#run-locally)
+**[Open NestLedger on Render](https://mern-project-5-qv6p.onrender.com/)** &middot; [Review results](#code0-development-experience) &middot; [Run locally](#run-locally)
 
 ![React](https://img.shields.io/badge/React-18-087ea4) ![Vite](https://img.shields.io/badge/Vite-7-646cff) ![Node.js](https://img.shields.io/badge/Node.js-22.13%2B-387a39) ![Express](https://img.shields.io/badge/Express-API-222222) ![MongoDB](https://img.shields.io/badge/MongoDB-Atlas-00684a)
 
 NestLedger helps people compare homes, workspaces and land for sale or rent across India. Search by city, draw a search area on the map, then compare up to three properties side by side.
 
-> An earlier Railway check loaded the homepage but returned HTTP 500 for the public catalogue. If listings fail to load, follow [Run locally](#run-locally).
+Check [API health](https://mern-project-5-qv6p.onrender.com/api/health) for database connectivity and [the public catalogue](https://mern-project-5-qv6p.onrender.com/api/public-catalogue) for listing data.
 
 ## Code0 development experience
 
@@ -74,11 +74,11 @@ For sample properties in a development database, run `npm.cmd run seed` from the
 
 Return to the repository root and follow [Run locally](#run-locally). Restart the backend after editing server/.env.
 
-### Railway deployment
+### Render deployment
 
-Use one service for the web app and API. Set the service root to `/nestledger-mern` and the Railway config file to `/nestledger-mern/railway.json`. Remove custom Vite build and start overrides. The Dockerfile builds React and copies the bundle into the Express image.
+Deploy the main branch to the existing MERN_PROJECT-5 service. Leave the root directory blank and use the [repository Dockerfile](../Dockerfile). Express serves the React build and API on the same domain.
 
-Set `MONGODB_URI`, a private `JWT_SECRET` of at least 32 characters, `NODE_ENV=production` and `CLIENT_ORIGIN` in Railway. Set the origin to the public HTTPS URL without a trailing slash. Allow the service's outbound IP in Atlas. Leave `VITE_API_URL` unset so the browser uses the same domain for API requests.
+Set `MONGODB_URI`, a private `JWT_SECRET` of at least 32 characters, `NODE_ENV=production` and `CLIENT_ORIGIN` in the Render service environment or its `.env` secret file. Set the origin to the public HTTPS URL without a trailing slash. Allow the service's outbound IP in Atlas. Leave `VITE_API_URL` unset so the browser uses the same domain for API requests.
 
 After deployment, check `/api/health` for a connected database and `/api/public-catalogue` for a JSON array. An empty array means there are no public listings to show.
 
