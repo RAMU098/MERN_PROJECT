@@ -1,4 +1,8 @@
-require("dotenv").config();
+require("dotenv").config({
+  path: process.env.RENDER ? ["/etc/secrets/.env", ".env"] : ".env",
+});
+if (!process.env.CLIENT_ORIGIN && process.env.RENDER_EXTERNAL_URL)
+  process.env.CLIENT_ORIGIN = process.env.RENDER_EXTERNAL_URL;
 require("./config/validate")(process.env);
 const app = require("./app");
 const connectDB = require("./config/db");
