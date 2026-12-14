@@ -7,6 +7,19 @@ const { notFound, errorHandler } = require("./middleware/errorHandler");
 // The app is created here but NOT started here, so tests can import it.
 const app = express();
 
+// In the combined deployment, keep API requests out of the SPA fallback.
+if (process.env.CLIENT_DIST) {
+  const root = require("node:path").resolve(process.env.CLIENT_DIST);
+  const files = express.static(root, { index: false });
+  app.get(/^(?!\/api(?:\/|$))/i, (req, res, next) => {
+    files(req, res, (err) => {
+      if (err || !req.accepts("html") || req.path.startsWith("/assets/"))
+        return next(err);
+      res.set("Cache-Control", "no-cache").sendFile("index.html", { root });
+    });
+  });
+}
+
 app.use(require("helmet")());
 app.use(require("cookie-parser")());
 app.use((req, res, next) => {
